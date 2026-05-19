@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Event Booking</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo">Event Booking</div>
+      <div class="nav-links" id="nav-links">
+      
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="auth-container">
+
+      <h2 class="auth-title">Welcome Back</h2>
+      <div id="error-msg" class="error-msg"></div>
+      
+      <form id="login-form">
+        <div class="form-group">
+
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="form-control" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+      </form>
+      
+      <div class="auth-links">Don't have an account? <a href="register.html">Register here</a>
+      </div>
+      <div class="auth-links admin-hint">Admin? Use <strong>admin@test.com / admin123</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer wala section -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-logo">Event Booking</div>
+      <p>&copy; 2026 Event Booking. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

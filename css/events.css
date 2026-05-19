@@ -1,0 +1,73 @@
+.page-header {
+  background-color: var(--dark-color);
+  color: var(--white);
+  padding: 60px 0;
+  text-align: center;
+}
+
+
+.filters-section {
+  background: var(--white);
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+
+}
+
+
+.filter-group {
+  flex: 1;
+  min-width: 200px;
+}
+
+.events-hero-title {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+
+.events-hero-subtitle {
+  color: #ccc;
+}
+
+
+.no-events-msg {
+  grid-column: 1 / -1;
+  margin-top: 40px;
+}
+
+.event-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.card-footer-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.price-tag {
+  font-weight: 700;
+}
+
+.btn-sm {
+  padding: 8px 15px;
+  font-size: 12px;
+}
+
+
+@media (max-width: 768px) {
+  .events-hero-title {
+    font-size: 2.5rem;
+  }
+  .filter-group {
+    flex: 1 1 100%;
+  }
+}

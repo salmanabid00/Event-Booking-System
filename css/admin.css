@@ -1,0 +1,171 @@
+.admin-container {
+  display: flex;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.admin-sidebar {
+  width: 250px;
+  background: var(--white);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  border-right: 1px solid var(--border-color);
+  height: calc(100vh - 120px);
+  position: sticky;
+  top: 100px;
+  padding: 20px 0;
+}
+
+.admin-menu li {
+  padding: 15px 20px;
+  cursor: pointer;
+  font-weight: 700;
+  border-left: 3px solid transparent;
+  transition: all 0.3s;
+}
+
+.admin-menu li:hover, .admin-menu li.active {
+  background: var(--light-color);
+  border-left-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.admin-content {
+  flex-grow: 1;
+  background: var(--white);
+  padding: 30px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  min-height: calc(100vh - 120px);
+}
+
+.admin-section {
+  display: none;
+}
+
+.admin-section.active {
+  display: block;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.data-table th, .data-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+}
+
+.data-table th {
+  background-color: var(--light-color);
+  font-weight: 700;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal-content {
+  background: var(--white);
+  padding: 30px;
+  width: 100%;
+  max-width: 600px;
+  border-radius: 4px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.form-row {
+  display: flex;
+  gap: 15px;
+}
+
+.form-row .form-group {
+  flex: 1;
+}
+
+.admin-badge-text {
+  font-size: 14px;
+  color: var(--primary-color);
+}
+
+.admin-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mb-20 {
+  margin-bottom: 20px;
+}
+
+.modal-footer-flex {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.btn-action {
+  padding: 5px 10px;
+  font-size: 12px;
+  margin-right: 5px;
+}
+
+.btn-danger-action {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-color: #dc3545;
+  color: #dc3545;
+}
+
+.badge-admin {
+  background: var(--primary-color);
+  color: var(--white);
+}
+
+.text-danger {
+  color: red;
+}
+
+
+@media (max-width: 768px) {
+  .admin-container {
+    flex-direction: column;
+  }
+  .admin-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+  }
+  .admin-menu {
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .admin-menu li {
+    border-left: none;
+    border-bottom: 3px solid transparent;
+  }
+  .admin-menu li:hover, .admin-menu li.active {
+    border-left-color: transparent;
+    border-bottom-color: var(--primary-color);
+  }
+  .form-row {
+    flex-direction: column;
+  }
+  .admin-section {
+    overflow-x: auto;
+  }
+}
