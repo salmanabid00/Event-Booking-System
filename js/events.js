@@ -4,16 +4,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const categoryFilter = document.getElementById('category-filter');
   const sortSelect = document.getElementById('sort-select');
 
-  
   let allEvents = [];
   const eventsStr = localStorage.getItem('events');
   if (eventsStr) {
     allEvents = JSON.parse(eventsStr);
   }
 
-  
   function renderEvents(eventsToRender) {
-    if (!eventsGrid) return;
+    if (!eventsGrid) return; 
     
     if (eventsToRender.length === 0) {
       eventsGrid.innerHTML = '<p class="text-center no-events-msg">No events found matching your criteria.</p>';
@@ -40,10 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
     });
+    
     eventsGrid.innerHTML = html;
   }
 
- 
   function applyFilters() {
     let filtered = [...allEvents];
     
@@ -51,7 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const category = categoryFilter.value;
     const sortBy = sortSelect.value;
 
-    
     if (searchTerm) {
       filtered = filtered.filter(e => 
         e.title.toLowerCase().includes(searchTerm) || 
@@ -59,36 +56,30 @@ document.addEventListener('DOMContentLoaded', () => {
       );
     }
 
-  
-
     if (category) {
       filtered = filtered.filter(e => e.category === category);
     }
 
-    
     filtered.sort((a, b) => {
-      
       if (sortBy === 'date-asc') {
-        return new Date(a.date) - new Date(b.date);
+        return new Date(a.date) - new Date(b.date); 
       } else if (sortBy === 'date-desc') {
-        return new Date(b.date) - new Date(a.date);
+        return new Date(b.date) - new Date(a.date); 
       } else if (sortBy === 'price-asc') {
-        return a.price - b.price;
+        return a.price - b.price; 
       } else if (sortBy === 'price-desc') {
-        return b.price - a.price;
+        return b.price - a.price; 
       }
-      return 0;
+      return 0; 
     });
 
     renderEvents(filtered);
   }
 
-  
   if (searchInput && categoryFilter && sortSelect) {
     searchInput.addEventListener('input', applyFilters);
     categoryFilter.addEventListener('change', applyFilters);
     sortSelect.addEventListener('change', applyFilters);
-    
     
     applyFilters();
   }

@@ -1,5 +1,69 @@
+window.idb = {
+  db: null,
+  init() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('EventBookingDB', 1);
+      request.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('images')) {
+          db.createObjectStore('images');
+        }
+      };
+      request.onsuccess = (e) => {
+        this.db = e.target.result;
+        resolve();
+      };
+      request.onerror = (e) => reject(e.target.error);
+    });
+  },
+  async set(key, value) {
+    if (!this.db) await this.init();
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction('images', 'readwrite');
+      tx.objectStore('images').put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+  async get(key) {
+    if (!this.db) await this.init();
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction('images', 'readonly');
+      const req = tx.objectStore('images').get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(tx.error);
+    });
+  }
+};
+
+window.resolveIDBImages = async function() {
+  const imgs = document.querySelectorAll('img[src^="idb://"]');
+  for (let img of imgs) {
+    const key = img.getAttribute('src').replace('idb://', '');
+    const base64 = await window.idb.get(key);
+    if (base64) img.src = base64;
+  }
+  
+  const bgs = document.querySelectorAll('[style*="idb://"]');
+  for (let bg of bgs) {
+    const style = bg.getAttribute('style');
+    const match = style.match(/idb:\/\/([^'"]+)/);
+    if (match) {
+      const key = match[1];
+      const base64 = await window.idb.get(key);
+      if (base64) bg.style.backgroundImage = `url('${base64}')`;
+    }
+  }
+};
+
+const observer = new MutationObserver(() => {
+  window.resolveIDBImages();
+});
+document.addEventListener('DOMContentLoaded', () => {
+  observer.observe(document.body, { childList: true, subtree: true });
+});
+
 function initData() {
-  // Step A: Check if 'users' array exists in localStorage. If not, create a default Admin user.
   if (!localStorage.getItem('users')) {
     const adminUser = {
       name: 'Admin',
@@ -7,11 +71,8 @@ function initData() {
       password: 'admin123',
       role: 'admin' 
     };
-    
     localStorage.setItem('users', JSON.stringify([adminUser]));
   }
-
-  
 
   if (!localStorage.getItem('events')) {
     const dummyEvents = [
@@ -55,12 +116,15 @@ function initData() {
         createdAt: new Date().toISOString()
       }
     ];
-    
     localStorage.setItem('events', JSON.stringify(dummyEvents));
   }
 
   if (!localStorage.getItem('bookings')) {
     localStorage.setItem('bookings', JSON.stringify([]));
+  }
+
+  if (!localStorage.getItem('cart')) {
+    localStorage.setItem('cart', JSON.stringify([]));
   }
 }
 
@@ -73,14 +137,10 @@ function updateNavbar() {
   const user = getCurrentUser(); 
   const navLinks = document.getElementById('nav-links'); 
   
- 
-
   if (!navLinks) return;
 
   if (user) {
-    
     if (user.role === 'admin') {
-      
       navLinks.innerHTML = `
         <a href="index.html">Home</a>
         <a href="events.html">Events</a>
@@ -88,24 +148,24 @@ function updateNavbar() {
         <a href="#" id="logout-btn">Logout</a>
       `;
     } else {
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      const userCartCount = cart.filter(c => c.userEmail === user.email).reduce((sum, item) => sum + parseInt(item.quantity), 0);
       
       navLinks.innerHTML = `
         <a href="index.html">Home</a>
         <a href="events.html">Events</a>
         <a href="bookings.html">My Bookings</a>
+        <a href="cart.html">Cart <span class="badge" style="padding: 2px 6px;">${userCartCount}</span></a>
         <a href="#" id="logout-btn">Logout (${user.name})</a>
       `;
     }
 
-   
     document.getElementById('logout-btn').addEventListener('click', (e) => {
-      e.preventDefault(); // Prevent the link from jumping the page
-      sessionStorage.removeItem('loggedInUser'); // Delete user session
-      window.location.href = 'login.html'; // Redirect to login page
+      e.preventDefault();
+      sessionStorage.removeItem('loggedInUser');
+      window.location.href = 'login.html';
     });
-
-  }  else {
-    
+  } else {
     navLinks.innerHTML = `
       <a href="index.html">Home</a>
       <a href="events.html">Events</a>
@@ -120,12 +180,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const eventsContainer = document.getElementById('featured-events');
   if (eventsContainer) {
-    const eventsStr = localStorage.getItem('events'); // Get events from database
+    const eventsStr = localStorage.getItem('events');
     if (eventsStr) {
       const allEvents = JSON.parse(eventsStr);
-      
       const featuredEvents = allEvents.slice(0, 3);
-      
       
       if (featuredEvents.length === 0) {
         eventsContainer.innerHTML = '<p class="text-center no-events-msg">No upcoming events available.</p>';
@@ -149,8 +207,6 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `;
       });
-      
-      
       eventsContainer.innerHTML = html;
     }
   }

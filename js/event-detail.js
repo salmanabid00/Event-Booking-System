@@ -15,10 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Set Header Image
   document.getElementById('event-header').style.backgroundImage = `url('${event.image}')`;
 
-  // Render Content
   const detailContent = document.getElementById('detail-content');
   detailContent.innerHTML = `
     <div class="detail-left">
@@ -42,90 +40,96 @@ document.addEventListener('DOMContentLoaded', () => {
       </ul>
       
       <div id="booking-section" class="booking-section-wrapper">
-        <!-- Booking logic will render here -->
       </div>
     </div>
   `;
 
-  // Booking Logic
   const bookingSection = document.getElementById('booking-section');
+  
   const userStr = sessionStorage.getItem('loggedInUser');
   let currentUser = userStr ? JSON.parse(userStr) : null;
 
-  function renderBookingButton() {
+  function renderAddToCartButton() {
     if (!currentUser) {
       bookingSection.innerHTML = `
-        <div class="alert-warning">
-          Please login to book tickets.
-        </div>
-        <a href="login.html" class="btn btn-primary btn-block">Login to Book</a>
+        <div class="alert-warning">Please login to add to cart.</div>
+        <a href="login.html" class="btn btn-primary btn-block">Login</a>
       `;
       return;
     }
 
     if (currentUser.role === 'admin') {
       bookingSection.innerHTML = `
-        <div class="alert-success">
-          Admins cannot book tickets. Go to dashboard to manage events.
-        </div>
-      `;
-      return;
-    }
-
-    // Check if user already booked this event
-    const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
-    const alreadyBooked = bookings.find(b => b.eventId === event.id && b.userEmail === currentUser.email);
-
-    if (alreadyBooked) {
-      bookingSection.innerHTML = `
-        <div class="alert-success">
-          You have already booked this event!
-        </div>
-        <a href="bookings.html" class="btn btn-outline btn-block">View My Bookings</a>
+        <div class="alert-success">Admins cannot book tickets.</div>
       `;
       return;
     }
 
     if (event.availableSeats <= 0) {
       bookingSection.innerHTML = `
-        <button class="btn btn-disabled" disabled>Sold Out</button>
+        <button class="btn btn-disabled btn-block" disabled>Sold Out</button>
       `;
       return;
     }
 
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const inCartItem = cart.find(c => c.eventId === event.id && c.userEmail === currentUser.email);
+    
+    let infoHtml = '';
+    if (inCartItem) {
+      infoHtml = `<p style="font-size: 14px; margin-bottom: 10px; color: var(--primary-color);">You currently have ${inCartItem.quantity} ticket(s) in your cart.</p>`;
+    }
+
     bookingSection.innerHTML = `
-      <button id="book-btn" class="btn btn-primary btn-block">Book Ticket</button>
+      ${infoHtml}
+      <div style="display: flex; gap: 10px; margin-bottom: 15px; align-items: center;">
+        <label for="qty" style="font-weight: bold;">Quantity:</label>
+        <input type="number" id="qty" value="1" min="1" max="${event.availableSeats}" class="form-control" style="width: 80px; text-align: center;">
+      </div>
+      <button id="add-cart-btn" class="btn btn-primary btn-block">Add to Cart 🛒</button>
     `;
 
-    document.getElementById('book-btn').addEventListener('click', handleBooking);
+    document.getElementById('add-cart-btn').addEventListener('click', handleAddToCart);
   }
 
-  function handleBooking() {
-    if (confirm(`Confirm booking for ${event.title} (Rs. ${event.price})?`)) {
-      // Create booking record
-      const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
-      const newBooking = {
-        id: 'BKG-' + Date.now(),
+  function handleAddToCart() {
+    const qty = parseInt(document.getElementById('qty').value);
+    if (isNaN(qty) || qty < 1) {
+      alert("Please enter a valid quantity.");
+      return;
+    }
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cartIndex = cart.findIndex(c => c.eventId === event.id && c.userEmail === currentUser.email);
+    
+    let currentCartQty = cartIndex !== -1 ? parseInt(cart[cartIndex].quantity) : 0;
+
+    if (currentCartQty + qty > event.availableSeats) {
+      alert(`Cannot add ${qty} tickets. You already have ${currentCartQty} in your cart, and only ${event.availableSeats} are available total.`);
+      return;
+    }
+
+    if (cartIndex !== -1) {
+      cart[cartIndex].quantity += qty;
+    } else {
+      cart.push({
+        id: 'CRT-' + Date.now(),
         eventId: event.id,
         userEmail: currentUser.email,
-        bookedAt: new Date().toISOString()
-      };
-      bookings.push(newBooking);
-      localStorage.setItem('bookings', JSON.stringify(bookings));
-
-      // Decrease seats
-      event.availableSeats -= 1;
-      const allEvents = JSON.parse(localStorage.getItem('events'));
-      const eventIndex = allEvents.findIndex(e => e.id === event.id);
-      allEvents[eventIndex] = event;
-      localStorage.setItem('events', JSON.stringify(allEvents));
-
-      // Update UI
-      document.getElementById('seats-count').textContent = event.availableSeats;
-      alert('Booking successful!');
-      renderBookingButton();
+        quantity: qty,
+        addedAt: new Date().toISOString()
+      });
     }
+
+    localStorage.setItem('cart', JSON.stringify(cart));
+    alert(`${qty} ticket(s) for ${event.title} added to your cart!`);
+    
+    if (typeof updateNavbar === 'function') {
+      updateNavbar();
+    }
+    
+    renderAddToCartButton();
   }
 
-  renderBookingButton();
+  renderAddToCartButton();
 });

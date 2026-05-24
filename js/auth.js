@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (registerForm) {
     registerForm.addEventListener('submit', (e) => {
-      e.preventDefault();
+      e.preventDefault(); 
       
       const name = document.getElementById('name').value.trim();
       const email = document.getElementById('email').value.trim();
@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      
       const isStrongPassword = (
         password.length >= 8 &&
         /[A-Z]/.test(password) &&
@@ -32,14 +31,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const users = JSON.parse(localStorage.getItem('users')) || [];
       
-    
       const userExists = users.some(u => u.email === email);
       if (userExists) {
         errorMsg.textContent = "Email is already registered.";
         return;
       }
 
-      
       const newUser = {
         name,
         email,
@@ -55,10 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
- 
   if (loginForm) {
     loginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
+      e.preventDefault(); 
       
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
@@ -71,18 +67,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const users = JSON.parse(localStorage.getItem('users')) || [];
       
-      
       const user = users.find(u => u.email === email && u.password === password);
       
       if (user) {
-        
         sessionStorage.setItem('loggedInUser', JSON.stringify(user));
         
-        
         if (user.role === 'admin') {
-          window.location.href = 'admin.html';
+          window.location.href = 'admin.html'; 
         } else {
-          window.location.href = 'index.html';
+          window.location.href = 'index.html'; 
         }
       } else {
         errorMsg.textContent = "Invalid email or password.";
